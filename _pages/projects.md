@@ -17,4 +17,10 @@ permalink: /projects/
       </div>
     {% endfor %}
 </div>
+
+<section aria-labelledby="fluid-mechanical-dissection" class="mt-5">
+  <h2 id="fluid-mechanical-dissection">Fluid-Mechanical Dissection</h2>
+  <p>MAE 3230: How Fluid Machines Work</p>
+  <p>Coming soon: a video dissection explaining the fluid mechanics of a selected device.</p>
+</section>
 </div>
