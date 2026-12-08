@@ -5,7 +5,6 @@ description: An MAE 3230 teardown of a Husqvarna 128LD string trimmer, tracing a
 image: /assets/images/husqvarna-128ld-lowes.avif
 imagealt: Husqvarna 128LD engine and detached cutting attachment
 gallery_imagealt: Husqvarna 128LD engine and detached cutting attachment
-gallery_image_fit: contain
 ---
 
 <article class="project-page" markdown="1">
@@ -14,13 +13,10 @@ gallery_image_fit: contain
 
 ## MAE 3230 · How Fluid Machines Work
 
-For MAE 3230, my team took apart a **Husqvarna 128LD string trimmer (model 952711953)** to explore its fluid-mechanical components. We traced how air and fuel move through the carburetor, how the flywheel directs cooling air across the cylinder, and how the engine transfers power to the cutting head.
-
-## From Airflow to Cutting Power
-
-As the piston rises, the volume in the crankcase increases and its pressure drops, drawing air through the carburetor. The air speeds up through the narrow venturi throat and its static pressure falls. The resulting pressure difference draws fuel into the airstream. Opening the throttle lets more mixture reach the engine.
-
-The flywheel stores rotational energy and helps smooth crankshaft speed between combustion events. Its fins also move cooling air across the cylinder. At higher engine speed, the centrifugal clutch engages and transmits torque through the drive shaft and bevel gears to the cutting head.
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: center; gap: 24px; margin: 16px 0 32px;" markdown="0">
+  <img src="{{ '/assets/images/husqvarna-128ld-assembled.webp' | relative_url }}" alt="Fully assembled Husqvarna 128LD string trimmer" width="504" height="888" style="width: 100%; height: clamp(210px, 30vw, 300px); object-fit: contain; background: white; border-radius: 8px; display: block;">
+  <p style="margin: 0;">For MAE 3230, my team took apart a <strong>Husqvarna 128LD string trimmer (model 952711953)</strong> to explore its fluid-mechanical components. We traced how air and fuel move through the carburetor, how the flywheel directs cooling air across the cylinder, and how the engine transfers power to the cutting head.</p>
+</div>
 
 ## 5-Minute Fluid Mechanical Dissection
 
