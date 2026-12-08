@@ -14,7 +14,7 @@ gallery_imagealt: Husqvarna 128LD engine and detached cutting attachment
 ## MAE 3230 · How Fluid Machines Work
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: center; gap: 24px; margin: 16px 0 32px;" markdown="0">
-  <img src="{{ '/assets/images/husqvarna-128ld-assembled.webp' | relative_url }}" alt="Fully assembled Husqvarna 128LD string trimmer" width="504" height="888" style="width: 100%; height: clamp(210px, 30vw, 300px); object-fit: contain; background: white; border-radius: 8px; display: block;">
+  <img src="{{ '/assets/images/Husqvarna_128LD_string_trimmer_(model_952711953)_ingrass.jpg' | relative_url }}" alt="Husqvarna 128LD string trimmer engine resting on grass" width="1164" height="1164" style="width: 100%; height: clamp(210px, 30vw, 300px); object-fit: contain; background: white; border-radius: 8px; display: block;">
   <p style="margin: 0;">For MAE 3230, my team took apart a <strong>Husqvarna 128LD string trimmer (model 952711953)</strong> to explore its fluid-mechanical components. We traced how air and fuel move through the carburetor, how the flywheel directs cooling air across the cylinder, and how the engine transfers power to the cutting head.</p>
 </div>
 
