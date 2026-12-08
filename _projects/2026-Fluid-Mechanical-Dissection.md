@@ -24,9 +24,9 @@ The flywheel stores rotational energy and helps smooth crankshaft speed between 
 
 ## 5-Minute Fluid Mechanical Dissection
 
-Our five-minute presentation explains how the carburetor draws fuel into the airflow, how the flywheel cools the engine, and how the centrifugal clutch drives the cutting head.
+This video explains how the string trimmer operates, then examines how the flywheel’s design features may have been selected to cool the engine, smooth crankshaft rotation between power strokes, and time the ignition spark.
 
-<iframe title="5-Minute Fluid Mechanical Dissection" src="https://www.youtube-nocookie.com/embed/G_b8sHKFMZc" style="display: block; width: 100%; aspect-ratio: 16 / 9; border: 0;" loading="lazy" allowfullscreen></iframe>
+<iframe title="5-Minute Fluid Mechanical Dissection" src="https://www.youtube-nocookie.com/embed/G_b8sHKFMZc" style="display: block; width: 80%; aspect-ratio: 16 / 9; border: 0; margin-inline: auto;" loading="lazy" allowfullscreen></iframe>
 
 [Watch the project video on YouTube](https://youtu.be/G_b8sHKFMZc)
 
@@ -34,25 +34,27 @@ Our five-minute presentation explains how the carburetor draws fuel into the air
 
 The full teardown shows the disassembly in more detail so you can see where the components sit and how they fit together inside the trimmer.
 
-<iframe title="Husqvarna 128LD full teardown" src="https://www.youtube-nocookie.com/embed/dGkGDiIYefo" style="display: block; width: 100%; aspect-ratio: 16 / 9; border: 0;" loading="lazy" allowfullscreen></iframe>
+<iframe title="Husqvarna 128LD full teardown" src="https://www.youtube-nocookie.com/embed/dGkGDiIYefo" style="display: block; width: 80%; aspect-ratio: 16 / 9; border: 0; margin-inline: auto;" loading="lazy" allowfullscreen></iframe>
 
 [Watch the full teardown on YouTube](https://youtu.be/dGkGDiIYefo)
 
 ## Exploded Diagrams
 
-<figure class="project-figure" style="max-width: 440px; margin-inline: auto;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px; max-width: 904px; margin: 24px auto 32px;" markdown="0">
+<figure class="project-figure" style="margin: 0;">
   <a href="{{ '/assets/images/husqvarna-128ld-engine.webp' | relative_url }}">
     <img src="{{ '/assets/images/husqvarna-128ld-engine.webp' | relative_url }}" alt="Exploded view of the engine showing the carburetor, cylinder, piston, flywheel, starter, and centrifugal clutch" width="1552" height="1168" loading="lazy">
   </a>
   <figcaption><strong>Engine assembly.</strong> The drawing shows the fuel and air path into the engine and the clutch at the output. <a href="https://www.partstree.com/models/128-ld-952711953-husqvarna-string-trimmer/engine-1/">Engine parts list (PartsTree)</a></figcaption>
 </figure>
 
-<figure class="project-figure" style="max-width: 440px; margin-inline: auto;">
+<figure class="project-figure" style="margin: 0;">
   <a href="{{ '/assets/images/husqvarna-128ld-shaft-handle.webp' | relative_url }}">
     <img src="{{ '/assets/images/husqvarna-128ld-shaft-handle.webp' | relative_url }}" alt="Exploded view of the shaft and handle assembly showing the throttle control, flexible drive shaft, bevel gearbox, guard, and cutting head" width="1630" height="1252" loading="lazy">
   </a>
   <figcaption><strong>Shaft and handle assembly.</strong> The throttle cable connects the trigger to the engine, and the drive shaft carries torque to the cutting head. <a href="https://www.partstree.com/models/128-ld-952711953-husqvarna-string-trimmer/shaft-amp-handle-0/">Shaft and handle parts list (PartsTree)</a></figcaption>
 </figure>
+</div>
 
 <a href="{{ '/projects/' | relative_url }}" class="back-arrow"><i class="bi bi-arrow-left-circle-fill"></i> Back to Projects</a>
 
