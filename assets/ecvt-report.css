@@ -1,0 +1,129 @@
+.ecvt-report {
+  max-width: 940px;
+  margin-inline: auto;
+  overflow-wrap: break-word;
+}
+
+.ecvt-heading h1 {
+  margin: 0.35rem 0 0.65rem;
+}
+
+.ecvt-kicker {
+  margin: 0;
+  color: #565c72;
+  font-weight: 700;
+}
+
+.ecvt-topic {
+  max-width: 72ch;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.ecvt-report .project-hero img {
+  max-height: 540px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.ecvt-contents {
+  margin: 1.5rem 0 2.25rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #d8dce6;
+  border-radius: 8px;
+}
+
+.ecvt-contents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ecvt-contents a {
+  color: #3a3f58;
+  text-underline-offset: 0.2em;
+}
+
+.ecvt-report h2 {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #d8dce6;
+  scroll-margin-top: 1rem;
+}
+
+.ecvt-report h3 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.ecvt-roles {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+}
+
+.ecvt-roles th,
+.ecvt-roles td {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #d8dce6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ecvt-roles thead {
+  background: #eef1f7;
+}
+
+.ecvt-roles th:first-child {
+  width: 30%;
+}
+
+.ecvt-report .project-figure {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.ecvt-report .ecvt-baja {
+  max-width: 680px;
+}
+
+.ecvt-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 1.75rem;
+}
+
+.ecvt-plots .project-figure {
+  margin: 0;
+}
+
+.ecvt-equation {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid #e0e4ec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ecvt-equation img {
+  display: block;
+  width: min(100%, var(--equation-width));
+  height: auto;
+  margin: auto;
+}
+
+@media (max-width: 640px) {
+  .ecvt-plots {
+    grid-template-columns: 1fr;
+  }
+
+  .ecvt-roles th,
+  .ecvt-roles td {
+    padding: 0.45rem;
+  }
+}
+
