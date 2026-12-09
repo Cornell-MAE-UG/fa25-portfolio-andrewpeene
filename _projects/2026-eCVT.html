@@ -1,0 +1,340 @@
+---
+layout: default
+title: "Shift Happens | eCVT Control"
+description: "MAE 3260 feedback control analysis of an electronically actuated continuously variable transmission for Cornell Baja Racing."
+image: /assets/ecvt-cover.webp
+imagealt: Electronically actuated continuously variable transmission
+gallery_imagealt: Electronically actuated continuously variable transmission
+permalink: /projects/ecvt/
+---
+
+<link rel="stylesheet" href="{{ '/assets/ecvt-report.css' | relative_url }}">
+
+<article class="project-page ecvt-report">
+<div class="ecvt-heading">
+
+<p class="ecvt-kicker">MAE 3260 Final Group Work: Exploring a System of Interest - Report</p>
+
+<h1>Title: Shift Happens</h1>
+
+<p class="ecvt-topic">Topic of Interest: Feedback Control Analysis of an Electronically Actuated Continuously Variable Transmission</p>
+
+</div>
+
+<figure class="project-hero">
+  <img src="{{ '/assets/ecvt-cover.webp' | relative_url }}" alt="Electronically actuated continuously variable transmission" width="1200" height="675">
+</figure>
+
+<nav class="ecvt-contents" aria-label="Report contents">
+  <ul>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#pd">PD controller</a></li>
+    <li><a href="#pi">PI controller</a></li>
+    <li><a href="#pid">PID controller</a></li>
+    <li><a href="#results">Results</a></li>
+  </ul>
+</nav>
+
+<h2 id="abstract">Abstract:</h2>
+
+<p>In the Baja SAE competition, engines are kept at their optimal operating RPM with the use of a CVT since the provided engines have a relatively narrow power band. In this project we will be creating a controller for a motor that linearly actuates the CVT sheaves to keep the gear ratio of the car at what will allow the engine to operate at a designated RPM. The goal of the eCVT is to keep changing the gear ratio to make it such that there is little change in engine RPM as it is pulled in different directions from the car accelerating and decelerating.</p>
+
+<p>In this report, we will explore three options for the controller of this system: PD, PI, and PID control. We will evaluate the performance of each controller and determine the best choice based off of which controller can achieve the following metrics:</p>
+
+<ul>
+  <li>Target RPM 3000 ±50 RPM</li>
+  <li>Settling time less than 0.5s</li>
+  <li>Maximum overshoot of 200 RPM</li>
+  <li>Saturation of motor outside of gear ratio bounds [-0.45 inch, 0.45 inch]</li>
+</ul>
+
+<h3>Students/Roles:</h3>
+
+<table class="ecvt-roles">
+  <thead>
+    <tr><th scope="col">Student</th><th scope="col">Task/Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Andrew Peene</th><td>Create a PID controller, block diagram. Write about the system response when given engine performance data.</td></tr>
+    <tr><th scope="row">Connor Hyde</th><td>Create PD controller, block diagram (PD specific), compare PD controller to other controllers, work on report with group.</td></tr>
+    <tr><th scope="row">Elias Herrera Hernandez</th><td>Create PI controller, block diagram, discuss performance metrics</td></tr>
+    <tr><th scope="row">Trevor Boshnack</th><td>Compile data, simulink models for different controllers</td></tr>
+  </tbody>
+</table>
+
+<h3>List of MAE 3260 concepts or skills used in this group work:</h3>
+
+<ul>
+  <li>Feedback control
+<ul>
+  <li>PD (proportional-derivative control)</li>
+  <li>PI (proportional-integral control)</li>
+  <li>PID (proportional-integral-derivative control)</li>
+</ul>
+  </li>
+  <li>Performance metrics
+<ul>
+  <li>Rise time</li>
+  <li>Settling time</li>
+  <li>Maximum overshoot</li>
+  <li>Controller saturation</li>
+</ul>
+  </li>
+</ul>
+
+<h2 id="overview">eCVT Overview</h2>
+
+<figure class="project-figure ecvt-baja">
+  <a href="{{ '/assets/ecvt-baja.webp' | relative_url }}"><img src="{{ '/assets/ecvt-baja.webp' | relative_url }}" alt="Cornell Baja Racing car" width="2500" height="1668" loading="lazy"></a>
+  <figcaption>Cornell Baja Racing car</figcaption>
+</figure>
+
+<p>In relatively low power vehicles such as scooters and ATVs, rubber v-belt CVTs are utilized to optimize power output from the engine. Engines operate at a maximum power output at a certain RPM dubbed “powerband.” In the Baja SAE competition, the acceptable power band is quite narrow, such that the CVT is tuned to keep the engine within 50 RPM of the 3000 RPM powerband. Cornell Baja has previously implemented a mechanically regulating system, but is now developing a version in which a motor actuates the clutch to create a certain gear ratio. The linear position of a sheave on the driving pulley corresponds to a gear ratio from 0.75 to 2.21.</p>
+
+<p>The RPM of the engine is dependent on the gear ratio of the eCVT and the speed of the car. Therefore, there is a gear ratio for a given vehicle speed that will allow the engine to operate at powerband. Under full traction, the speed of the car should be directly proportional to the RPM of the driven clutch. Therefore, the only sensors needed to draw the engine to powerband are: a hall effect sensor pointed at the driven clutch, and a linear encoder for motor position. From this we can derive vehicle speed, engine RPM, and gear ratio.</p>
+
+<p>A closed loop system was created to actively change the gear ratio to keep the engine at powerband. The speed of the driven clutch is multiplied by the current gear ratio to find the current engine RPM. This is allowed due to negligible speed losses in a rubber v-belt CVT [1]. This is then compared against the target RPM to yield an error. This goes through a controller and a transfer function to output a position that the motor should move to. The motor position is put into a look-up table to identify the corresponding gear ratio for the current motor position. This is then compared to the current driven clutch RPM (which is based on the vehicle speed) to determine the new engine RPM.</p>
+
+<h3>Physical Parameters of System</h3>
+
+<p>The linear actuator travels a total 0.9 inches to fully shift from low-end to high-end. The linear actuation mechanism used makes it such that the position of the linear actuator has a negative linear relationship with gear ratio. Such that it is centered about 0, starting at a linear actuation position of -0.45 inches, the gear ratio is 2.21. Ending at a position 0.45 inches the gear ratio is 0.75. Therefore, the equation we input into our lookup table is:</p>
+
+<div class="ecvt-equation" style="--equation-width: 371px">
+  <img src="{{ '/assets/ecvt-gear-ratio.png' | relative_url }}" alt="gear ratio = −1.627 * (linear position) + 1.482" width="1100" height="76" loading="lazy">
+</div>
+
+<p>For a simplified version of a transfer function, we can go off of the requirement that time to steady state is 0.5 seconds. This allows us to find an approximate amount we can drive the motor to within a given time without needing to account for things like ball screw inertia, ball screw efficiency, bevel gear inertia, bevel gear efficiency, linear actuating mass, bearing drag, motor damping, etc. Since the motor in the eCVT was selected with the requirement that it must be able to fully shift the gear ratio in less than 0.5 seconds, it is known that the required time to steady state can be achieved from any position. This assumption will detract from performance ability that a more complicated model may have, but still meet the requirements we set in a way that is known to be achievable. For the time constant, we chose to find the time it would take to get within 99% of the target value due to the acceptable error (50/3000=1.6%). This transfers to position since engine RPM and motor position are directly proportional.</p>
+
+<div class="ecvt-equation" style="--equation-width: 173px">
+  <img src="{{ '/assets/ecvt-actuator-transfer-function.png' | relative_url }}" alt="t₉₉ ≈ 5τ. τ = 0.5 s / 5 = 0.1 s. G(s) = 1/(τs + 1) = 1/(0.1s + 1)." width="512" height="252" loading="lazy">
+</div>
+
+<p>We wanted to use an initial condition that the gear ratio begins in low-end for when we model a stop-start acceleration. This corresponds to a starting linear actuation position of 0.45 inches. To model this, we opted to use a state space block instead of a transfer function following the controller.</p>
+
+<div class="ecvt-equation" style="--equation-width: 225px">
+  <img src="{{ '/assets/ecvt-state-space.png' | relative_url }}" alt="ẋ = Ax + Bu, y = Cx + Du. (0.167s + 1)X(s) = U(s). 0.1ẋ + x = u. ẋ = (−10)x + (10)u, y = x. x(0) = (−0.45)." width="668" height="316" loading="lazy">
+</div>
+
+<h3>Block Diagram</h3>
+
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-block-diagram.png' | relative_url }}"><img src="{{ '/assets/ecvt-block-diagram.png' | relative_url }}" alt="Simulink block diagram of the closed-loop eCVT system" width="2048" height="721" loading="lazy"></a>
+  <figcaption>Figure 1: Overall block diagram</figcaption>
+</figure>
+
+<h3>Controller Performance Goals</h3>
+
+<p>Step 1: Engine RPM is brought to within 50 RPM of 3000 RPM within 0.5 seconds.</p>
+
+<p>Step 2: Keep the engine within 50 RPM of 3000 RPM as the car is accelerating or decelerating. This is represented by a changing driven clutch RPM. We took driven clutch RPM data from the Cornell Baja Racing team’s car for acceleration under a “near optimal” mechanical tune to ensure that the eCVT controller could keep the engine at powerband when the car is accelerating at its fastest.</p>
+
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-driven-clutch-test-data.png' | relative_url }}"><img src="{{ '/assets/ecvt-driven-clutch-test-data.png' | relative_url }}" alt="Recorded driven-clutch speed versus time" width="1200" height="742" loading="lazy"></a>
+  <figcaption>Figure 2: Test data for driven clutch RPM vs Time</figcaption>
+</figure>
+
+<h2 id="pd">PD controller</h2>
+
+<p>The PD control law, with bias x0 added to the controller output, is</p>
+
+<div class="ecvt-equation" style="--equation-width: 216px">
+  <img src="{{ '/assets/ecvt-pd-control-law.png' | relative_url }}" alt="u(t) = x₀ + Kₚe(t) + Kᴅ de/dt" width="640" height="100" loading="lazy">
+</div>
+
+<p>With no integrator, zero error gives zero output, so x0 must be the position that holds 3000 RPM (gear ratio = 3000/3000 = 1):</p>
+
+<div class="ecvt-equation" style="--equation-width: 309px">
+  <img src="{{ '/assets/ecvt-pd-bias.png' | relative_url }}" alt="−1.627x₀ + 1.482 = 1 → x₀ = 0.296 in" width="916" height="92" loading="lazy">
+</div>
+
+<p>Linearizing ωE = GR · ωT about this point gives the plant (gain in RPM per inch of motor travel):</p>
+
+<div class="ecvt-equation" style="--equation-width: 340px">
+  <img src="{{ '/assets/ecvt-pd-plant.png' | relative_url }}" alt="|K| = 1.627 · 3000 = 4882, G(s) = 4882/(0.1s + 1)" width="1008" height="92" loading="lazy">
+</div>
+
+<p>Choosing KP: for a 10% drop in driven RPM (3000 to 2700), ess must stay under 50 RPM, and the P term must not exceed the 0.746 in of travel below x0:</p>
+
+<div class="ecvt-equation" style="--equation-width: 545px">
+  <img src="{{ '/assets/ecvt-pd-proportional-gain.png' | relative_url }}" alt="eₛₛ = 300/(1 + 4393Kₚ) &lt; 50 → Kₚ &gt; 0.00114, 300Kₚ &lt; 0.746 → Kₚ &lt; 0.00249" width="1616" height="108" loading="lazy">
+</div>
+
+<p>We chose KP = 0.0020485 (ess = 30 RPM). Choosing KD: starting in low gear (x(0) = −0.45 in, 6643 RPM), the saturated motor gives</p>
+
+<div class="ecvt-equation" style="--equation-width: 382px">
+  <img src="{{ '/assets/ecvt-pd-saturation-time.png' | relative_url }}" alt="x(t) = 0.45 − 0.9e^(−10t), e(t) = 4394e^(−10t) − 750. tₘᵢₙ = (1/10) ln(4394/800) = 0.170 s (fastest possible)." width="1132" height="216" loading="lazy">
+</div>
+
+<p>The motor leaves saturation when KPe + KDė = 0.154 in, with ė = −10(e + 750). The loop is then first order:</p>
+
+<div class="ecvt-equation" style="--equation-width: 309px">
+  <img src="{{ '/assets/ecvt-pd-settling-time.png' | relative_url }}" alt="eₑₓᵢₜ = (0.154 + 7500Kᴅ)/(Kₚ − 10Kᴅ), τₑff = (0.1 + 4882Kᴅ)/(1 + 4882Kₚ). tₛ = (1/10) ln[4394/(eₑₓᵢₜ + 750)] + τₑff ln(eₑₓᵢₜ/50) &lt; 0.5." width="916" height="280" loading="lazy">
+</div>
+
+<p>D pulls the motor off its limit early and lengthens τeff, so KD must stay small. We chose KD = 0.00005 with filter N = 10, giving ts = 0.303 s (0.171 s with KD = 0).</p>
+
+<h3>Constant Secondary RPM of 3000:</h3>
+
+<div class="ecvt-plots">
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-startup-settling.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-startup-settling.png' | relative_url }}" alt="PD startup response showing the time to enter the target band" width="826" height="634" loading="lazy"></a>
+  <figcaption>Time to reach ±50 RPM = 0.303382 s</figcaption>
+</figure>
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-startup-error.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-startup-error.png' | relative_url }}" alt="PD startup response showing the steady-state speed" width="826" height="634" loading="lazy"></a>
+  <figcaption>Steady state error = 0; Overshoot = 0</figcaption>
+</figure>
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-startup-motor-position.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-startup-motor-position.png' | relative_url }}" alt="Commanded motor position during PD startup" width="826" height="634" loading="lazy"></a>
+  <figcaption>Motor saturated at +0.45 in for 0.149 s; settles at x₀ = 0.296 in for PD controller</figcaption>
+</figure>
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-startup-without-derivative.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-startup-without-derivative.png' | relative_url }}" alt="Startup response with the derivative gain set to zero" width="822" height="634" loading="lazy"></a>
+  <figcaption>With K_D = 0: time to reach ±50 RPM = 0.171 s, compared with 0.303 s with K_D = 0.00005</figcaption>
+</figure>
+</div>
+
+<h3>Test data for variable driven clutch RPM vs Time:</h3>
+
+<div class="ecvt-plots">
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-variable-engine-speed.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-variable-engine-speed.png' | relative_url }}" alt="Simulated engine speed using PD control with recorded driven-clutch speed" width="822" height="634" loading="lazy"></a>
+  <figcaption>Engine RPM with test data. The engine holds near 3000 RPM only while driven RPM is between 1355 and 4000; outside that range the gear ratio limits (0.75 to 2.21) set engine speed, peaking at 4460 RPM at t = 10.4 s. The dip to about 2700 RPM near t = 25 s is PD’s steady-state offset.</figcaption>
+</figure>
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pd-variable-motor-position.png' | relative_url }}"><img src="{{ '/assets/ecvt-pd-variable-motor-position.png' | relative_url }}" alt="Commanded motor position using PD control with recorded driven-clutch speed" width="822" height="634" loading="lazy"></a>
+  <figcaption>Commanded motor position with test data. The motor sits at its ±0.45 in limits whenever 3000 RPM is out of reach: low gear before t ≈ 1 s and after t ≈ 54 s, high gear from about 3 to 14 s and 30 to 42 s. Near t = 25 s it reaches only −0.34 in, which leaves the engine near 2700 RPM.</figcaption>
+</figure>
+</div>
+
+<h3>PD controller takeaways</h3>
+
+<ul>
+  <li>Startup with driven RPM held at 3000: PD meets every spec, with 0.303 s to reach ±50 RPM, zero steady-state error, and no overshoot. The motor is saturated for the first 0.149 s.</li>
+  <li>D costs speed on large startups. With KD = 0 the engine reaches ±50 RPM in 0.171 s, essentially the 0.170 s physical limit. D pulls the motor off its limit early; its damping only pays off for small, sudden disturbances.</li>
+  <li>Test data: the 0.75 to 2.21 gear ratio range can hold 3000 RPM only while driven RPM is between 1355 and 4000. Outside that window the response is set by hardware, and every controller gives the same result.</li>
+  <li>PD’s fixed bias is exact only at 3000 driven RPM, so it stays within ±50 RPM only for driven RPM of about 2530 to 3660. Near t = 25 s it sits about 300 RPM low. An integrator (PI or PID) should remove this offset.</li>
+</ul>
+
+<h2 id="pi">PI Controller</h2>
+
+<p>The PI Control law is given by</p>
+
+<div class="ecvt-equation" style="--equation-width: 346px">
+  <img src="{{ '/assets/ecvt-pi-control-law.png' | relative_url }}" alt="u(t) = uₚ(t) + uᵢ(t) = Kₚe(t) + Kᵢ · ∫₀ᵗ e(τ)dτ" width="1024" height="148" loading="lazy">
+</div>
+
+<p>Which gives the transfer function</p>
+
+<div class="ecvt-equation" style="--equation-width: 429px">
+  <img src="{{ '/assets/ecvt-pi-transfer-function.png' | relative_url }}" alt="U(s)/R(s) = (sKₚ + Kᵢ)/[s + (sKₚ + Kᵢ)G(s)], which for G(s) = 1/(0.1s + 1) becomes" width="1272" height="144" loading="lazy">
+</div>
+
+<div class="ecvt-equation" style="--equation-width: 440px">
+  <img src="{{ '/assets/ecvt-pi-transfer-function-expanded.png' | relative_url }}" alt="U(s)/R(s) = [0.1Kₚs² + (Kₚ + 0.1Kᵢ) + Kᵢ]/[0.1 + (1 + Kₚ)s + Kᵢ] ≃ [Kₚs² + (10Kₚ + Kᵢ)s + 10Kᵢ]/[s² + 10(1 + Kₚ)s + 10Kᵢ]" width="1304" height="164" loading="lazy">
+</div>
+
+<p>This transfer function gives that, for a PI controller, <var>ω<sub>n</sub><sup>2</sup></var> = 10<var>K<sub>I</sub></var> and 2<var>ζω</var> = 10(1 + <var>K<sub>P</sub></var>).</p>
+
+<p>Thus, we can solve for the necessary <var>K<sub>P</sub></var> and <var>K<sub>I</sub></var> to achieve our desired system performance metrics. For the settling time, <var>t<sub>S</sub></var> &lt; 0.5 sec:</p>
+
+<div class="ecvt-equation" style="--equation-width: 138px">
+  <img src="{{ '/assets/ecvt-pi-settling-time.png' | relative_url }}" alt="4/(ζωₙ) &lt; 0.5; 4/(2ζωₙ) &lt; 0.25; 16 &lt; 2ζωₙ; 4/[10(1 + Kₚ)] &lt; 0.25; 16 &lt; 10(1 + Kₚ); Kₚ &gt; 0.6." width="408" height="536" loading="lazy">
+</div>
+
+<p>Further, we can use the maximum overshoot condition to solve for a desired damping ratio. Our desired maximum overshoot of 200 RPM is equivalent to <var>MO</var> = (200/3000) · 100% = 6.67%</p>
+
+<p>To obtain this maximum overshoot,</p>
+
+<div class="ecvt-equation" style="--equation-width: 200px">
+  <img src="{{ '/assets/ecvt-pi-overshoot.png' | relative_url }}" alt="100 · exp(−πζ/√(1 − ζ²)) &lt; 6.67; exp(−πζ/√(1 − ζ²)) &lt; 0.0667; −πζ/√(1 − ζ²) &lt; −2.70755; π²ζ² &gt; 7.33(1 − ζ²); π²ζ² + 7.33ζ² &gt; 7.33; ζ²(π² + 7.33) &gt; 7.33; ζ² &gt; 0.4262; ζ &gt; 0.6528." width="592" height="704" loading="lazy">
+</div>
+
+<p>Which we can pair with the previously found 16 &lt; 2<var>ζω<sub>n</sub></var> to find that</p>
+
+<div class="ecvt-equation" style="--equation-width: 104px">
+  <img src="{{ '/assets/ecvt-pi-natural-frequency.png' | relative_url }}" alt="ωₙ &gt; 16/(2ζ); ωₙ &gt; 12.25." width="308" height="176" loading="lazy">
+</div>
+
+<p>And finally, taking <var>ω<sub>n</sub><sup>2</sup></var> = 10<var>K<sub>I</sub></var></p>
+
+<div class="ecvt-equation" style="--equation-width: 140px">
+  <img src="{{ '/assets/ecvt-pi-integral-gain.png' | relative_url }}" alt="±√(10Kᵢ) &gt; 12.25; 10Kᵢ &gt; 150.16; Kᵢ &gt; 15.02." width="416" height="236" loading="lazy">
+</div>
+
+<div class="ecvt-plots">
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pi-constant-engine-speed.png' | relative_url }}"><img src="{{ '/assets/ecvt-pi-constant-engine-speed.png' | relative_url }}" alt="Simulated engine speed using PI control at constant driven-clutch speed" width="1355" height="907" loading="lazy"></a>
+  <figcaption>Driven clutch at constant 3000 RPM. 0.284s to 3050 RPM</figcaption>
+</figure>
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pi-variable-engine-speed.png' | relative_url }}"><img src="{{ '/assets/ecvt-pi-variable-engine-speed.png' | relative_url }}" alt="Simulated engine speed using PI control with recorded driven-clutch speed" width="1370" height="887" loading="lazy"></a>
+  <figcaption>Variable driven clutch RPM. Holds RPM to within 20 RPM when not saturated</figcaption>
+</figure>
+</div>
+
+<h2 id="pid">PID Controller</h2>
+
+<p>Let x be actuator position, u the commanded position, w the driven-clutch speed, and y the engine speed. The PID design uses the first-order actuator model with a time constant of 0.1 s (A = −10, B = 10, C = 1, D = 0). The actuator and gear-ratio equations are</p>
+
+<div class="ecvt-equation" style="--equation-width: 331px">
+  <img src="{{ '/assets/ecvt-pid-actuator-and-gear-ratio.png' | relative_url }}" alt="0.100ẋ + x = u, y = w(1.482 − 1.627x)" width="980" height="76" loading="lazy">
+</div>
+
+<p>At the nominal clutch speed of 3000 RPM, the engine reaches the 3000 RPM target at a gear ratio of 1. The corresponding actuator position is the feedforward bias xᵦ. At fixed clutch speed, increasing actuator position lowers engine speed, so the controller uses e = y − r with positive gains.</p>
+
+<div class="ecvt-equation" style="--equation-width: 315px">
+  <img src="{{ '/assets/ecvt-pid-bias-and-plant.png' | relative_url }}" alt="xᵦ = (1.482 − 1)/1.627 = 0.296251 in. ΔY(s)/ΔU(s) = −4881/(0.100s + 1)." width="932" height="140" loading="lazy">
+</div>
+
+<p>The controller output v is a correction to the bias. The proportional term responds to the current error, the integral term removes steady-state error when the target is reachable, and the derivative term responds to changes in error. A first-order filter keeps the derivative gain finite at high frequency.</p>
+
+<div class="ecvt-equation" style="--equation-width: 374px">
+  <img src="{{ '/assets/ecvt-pid-control-law.png' | relative_url }}" alt="C(s) = V(s)/E(s) = Kₚ + Kᵢ/s + KᴅNs/(s + N)" width="1108" height="84" loading="lazy">
+</div>
+
+<p>Let g = 4881 RPM/in be the magnitude of the nominal plant gain and τ = 0.100 s. In the unsaturated loop, substituting ΔU = C(s)(ΔY − ΔR) into the plant gives the characteristic equation 1 + gC(s)/(τs + 1) = 0. Clearing the denominators gives</p>
+
+<div class="ecvt-equation" style="--equation-width: 323px">
+  <img src="{{ '/assets/ecvt-pid-characteristic-equation.png' | relative_url }}" alt="D(s) = τs³ + [1 + τN + g(Kₚ + NKᴅ)]s² + [N + g(NKₚ + Kᵢ)]s + gNKᵢ" width="956" height="164" loading="lazy">
+</div>
+
+<p>We chose N = 50 s⁻¹, corresponding to a filter time constant of 0.02 s. The target poles are −15, −25, and −75 s⁻¹. A single mode at −15 s⁻¹ would decay from the startup error of 3642 RPM to 50 RPM in about 0.286 s. This estimate guided the choice of pole locations. We checked the actual settling time and overshoot in the saturated simulation.</p>
+
+<div class="ecvt-equation" style="--equation-width: 559px">
+  <img src="{{ '/assets/ecvt-pid-desired-polynomial.png' | relative_url }}" alt="D*(s) = (s + 15)(s + 25)(s + 75) = s³ + 115s² + 3375s + 28125" width="1656" height="72" loading="lazy">
+</div>
+
+<p>The leading coefficient of D(s) is τ, so we match D(s) to τ times the desired monic polynomial. The constant term gives the integral gain. The coefficients of s and s² then give the proportional and derivative gains, respectively.</p>
+
+<div class="ecvt-equation" style="--equation-width: 501px">
+  <img src="{{ '/assets/ecvt-pid-gains.png' | relative_url }}" alt="Kᵢ = τ(28125)/(gN) = 1.15243 × 10⁻² in/(RPM · s). Kₚ = [τ(3375 − N − gKᵢ]/(gN) = 9.47552 × 10⁻⁴ in/RPM. Kᴅ = [τ(115) − 1 − τN − gKₚ]/(gN) = 3.58533 × 10⁻⁶ in · s/RPM." width="1484" height="236" loading="lazy">
+</div>
+
+<figure class="project-figure">
+  <a href="{{ '/assets/ecvt-pid-recorded-clutch-and-engine-speed.png' | relative_url }}"><img src="{{ '/assets/ecvt-pid-recorded-clutch-and-engine-speed.png' | relative_url }}" alt="Two-panel plot of recorded driven-clutch speed and simulated engine speed under PID control" width="2010" height="1438" loading="lazy"></a>
+  <figcaption>Recorded driven-clutch speed (top) and simulated engine speed under PID control (bottom). The shaded band indicates the 2950–3050 RPM engine-speed tolerance.</figcaption>
+</figure>
+
+<p>We evaluated the PID controller in Simulink by replaying the corrected Cornell Baja driven-clutch speed recording. The file contained 6,313 samples at 0.01 s intervals over 63.12 s. We linearly interpolated the recorded input and held the engine-speed reference at 3000 RPM. The actuator started at its maximum gear ratio because the recorded clutch speed began near zero.</p>
+
+<p>The simulated engine speed stayed within the 2950–3050 RPM tolerance band for 46.7% of all samples. The recorded clutch speed ranged from 3.6 to 5951 RPM. Given the modeled CVT ratio limits, the engine tolerance band was reachable only at clutch speeds of approximately 1332–4067 RPM. At the recorded peak of 5951 RPM, even the minimum CVT ratio corresponded to an engine speed of about 4462 RPM.</p>
+
+<p>Within the feasible clutch-speed range, the PID held the simulated engine within tolerance for 97.7% of samples, with an RMS tracking error of 18.3 RPM. The largest absolute error in that range was 107.2 RPM at 1.38 s, when the simulated engine reached 3107.2 RPM. The linear actuator displacement limits account for most out-of-band samples, while the peak error shows that the controller also exceeded the tolerance during a transient when the band was reachable.</p>
+
+<h2 id="results">Results</h2>
+
+<p>As expected, the engine goes into overdrive at top recorded secondary speeds since the ratio was chosen balancing CVT efficiency and engine efficiency. This was seen from the engine RPM revving over powerband due to the motor being saturated. The PI was marginally better than the PID and PD controllers in how fast it was able to get the engine to powerhand (0.28s) under a constant vehicle speed. Under the vehicle accelerating and decelerating, the PI controller also was able to respond faster than the PID controller and saw less variation. Therefore, for this system we would opt to use a PI controller for preliminary physical testing.</p>
+
+<h2 id="references">References</h2>
+
+<p>[1]       T.F. Chen, D.W. Lee, and C.K. Sung, “An experimental study on transmission efficiency of a rubber V-belt CVT”, Mechanism and Machine Theory, Volume 33, Issue 4, pp 351-363, 1998.</p>
+
+<div class="project-download">
+  <a class="download-button" href="{{ '/assets/shift-happens-report.pdf' | relative_url }}" download>Download the full report (PDF)</a>
+</div>
+
+<a href="{{ '/projects/' | relative_url }}" class="back-arrow"><i class="bi bi-arrow-left-circle-fill" aria-hidden="true"></i> Back to Projects</a>
+
+</article>
