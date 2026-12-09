@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "Shift Happens | eCVT Control"
+title: "Feedback Control for a Baja eCVT"
 description: "MAE 3260 feedback control analysis of an electronically actuated continuously variable transmission for Cornell Baja Racing."
 image: /assets/ecvt-cover.webp
 imagealt: Electronically actuated continuously variable transmission
@@ -15,15 +15,11 @@ permalink: /projects/ecvt/
 
 <p class="ecvt-kicker">MAE 3260 Final Group Work: Exploring a System of Interest - Report</p>
 
-<h1>Title: Shift Happens</h1>
+<h1>{{ page.title }}</h1>
 
 <p class="ecvt-topic">Topic of Interest: Feedback Control Analysis of an Electronically Actuated Continuously Variable Transmission</p>
 
 </div>
-
-<figure class="project-hero">
-  <img src="{{ '/assets/ecvt-cover.webp' | relative_url }}" alt="Electronically actuated continuously variable transmission" width="1200" height="675">
-</figure>
 
 <nav class="ecvt-contents" aria-label="Report contents">
   <ul>
@@ -47,40 +43,6 @@ permalink: /projects/ecvt/
   <li>Settling time less than 0.5s</li>
   <li>Maximum overshoot of 200 RPM</li>
   <li>Saturation of motor outside of gear ratio bounds [-0.45 inch, 0.45 inch]</li>
-</ul>
-
-<h3>Students/Roles:</h3>
-
-<table class="ecvt-roles">
-  <thead>
-    <tr><th scope="col">Student</th><th scope="col">Task/Role</th></tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Andrew Peene</th><td>Create a PID controller, block diagram. Write about the system response when given engine performance data.</td></tr>
-    <tr><th scope="row">Connor Hyde</th><td>Create PD controller, block diagram (PD specific), compare PD controller to other controllers, work on report with group.</td></tr>
-    <tr><th scope="row">Elias Herrera Hernandez</th><td>Create PI controller, block diagram, discuss performance metrics</td></tr>
-    <tr><th scope="row">Trevor Boshnack</th><td>Compile data, simulink models for different controllers</td></tr>
-  </tbody>
-</table>
-
-<h3>List of MAE 3260 concepts or skills used in this group work:</h3>
-
-<ul>
-  <li>Feedback control
-<ul>
-  <li>PD (proportional-derivative control)</li>
-  <li>PI (proportional-integral control)</li>
-  <li>PID (proportional-integral-derivative control)</li>
-</ul>
-  </li>
-  <li>Performance metrics
-<ul>
-  <li>Rise time</li>
-  <li>Settling time</li>
-  <li>Maximum overshoot</li>
-  <li>Controller saturation</li>
-</ul>
-  </li>
 </ul>
 
 <h2 id="overview">eCVT Overview</h2>
