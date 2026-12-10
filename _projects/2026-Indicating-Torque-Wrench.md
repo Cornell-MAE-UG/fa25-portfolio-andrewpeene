@@ -3,9 +3,8 @@ layout: project
 title: "MAE 3270 Design Project: Torque Wrench"
 description: "A 3/8 in drive, 600 in-lbf horizontally indicating torque wrench with a titanium handle and maraging steel drive, designed for deflection, strength, crack growth and fatigue using MATLAB hand calculations, Ansys Granta materials selection, Autodesk Fusion CAD and Ansys Mechanical FEM."
 image: /assets/images/mae3270-StaticFigure53.png
-gallery_image: /assets/images/mae3270-torque-wrench-card.png
+gallery_image: /assets/images/mae3270-torque-wrench-card-fill.png
 gallery_imagealt: Ansys safety factor close-up at the torque wrench drive
-gallery_image_fit: contain
 wide_hero: true
 imagealt: Normal stress contour of the final torque wrench design
 hero_caption: "Final design: bending stress along a 0.25 in by 0.50 in Ti-6Al-4V handle under the rated 600 in-lbf."
@@ -47,8 +46,7 @@ technologies: [MATLAB, Ansys Mechanical, Ansys Granta, Autodesk Fusion]
 
 
 **Course:** MAE 3270, Mechanical Properties and Performance of Materials, Cornell University, Fall 2026<br>
-**Partner:** Connor Hyde<br>
-**Contributions:** I built the CAD model in Autodesk Fusion and wrote the analytical equations. Connor ran the finite element analysis in Ansys Mechanical.
+**Partner:** Connor Hyde
 
 ---
 
